@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تو، اولین شغل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0f; --surface:#15151b; --surface-2:#1e1e26; --border:#2a2a34;
+    --text:#edeef2; --muted:#8d8d99; --muted-2:#5f5f6b;
+    --amber:#e8a33d; --teal:#4fbfae; --rose:#d97a93; --violet:#8b7fd1;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'Vazirmatn',sans-serif; line-height:1.75; min-height:100vh;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .wrap{max-width:640px; margin:0 auto; padding:24px;}
+
+  /* top bar */
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:28px;}
+  .brand{font-weight:900; font-size:1.05rem;}
+  .brand span{color:var(--amber);}
+  .day-badge{font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--muted); border:1px solid var(--border); padding:5px 12px; border-radius:100px;}
+
+  /* niko avatar */
+  .niko-avatar{width:48px; height:48px; border-radius:50%; background:var(--surface-2); border:1.5px solid var(--amber); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .niko-avatar svg{width:26px; height:26px;}
+
+  /* stat bar */
+  .statbar{display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap;}
+  .stat-chip{flex:1; min-width:120px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px;}
+  .stat-chip .lbl{font-size:0.7rem; color:var(--muted); margin-bottom:4px;}
+  .stat-chip .bar-track{height:5px; background:var(--surface-2); border-radius:4px; overflow:hidden;}
+  .stat-chip .bar-fill{height:100%; border-radius:4px; transition:width .6s ease;}
+
+  /* intro screen */
+  .intro-card{background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:34px 28px; text-align:center;}
+  .intro-card .niko-avatar{width:76px; height:76px; margin:0 auto 20px;}
+  .intro-card .niko-avatar svg{width:40px; height:40px;}
+  .intro-card h1{font-size:1.4rem; font-weight:800; margin-bottom:14px;}
+  .intro-card p{color:var(--muted); font-size:0.95rem; max-width:440px; margin:0 auto 26px;}
+  .btn-primary{background:var(--amber); color:#1a1206; border:none; padding:14px 30px; border-radius:100px; font-weight:700; font-size:0.95rem; cursor:pointer; font-family:inherit;}
+  .btn-ghost{background:none; border:1px solid var(--border); color:var(--text); padding:12px 24px; border-radius:100px; font-weight:600; font-size:0.9rem; cursor:pointer; font-family:inherit;}
+
+  /* scene card */
+  .scene-card{background:var(--surface-2); border:1px solid var(--border); border-radius:18px; padding:28px; display:none;}
+  .scene-card.active{display:block; animation:fadein .4s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .scene-header{display:flex; align-items:center; gap:12px; margin-bottom:20px;}
+  .scene-header .txt .who{font-size:0.78rem; color:var(--amber); font-family:'JetBrains Mono',monospace;}
+  .scene-header .txt .prompt{font-size:0.95rem; font-weight:600; margin-top:2px;}
+
+  .scene-situation{font-size:1.05rem; font-weight:500; line-height:1.7; margin-bottom:26px;}
+  .callback{font-size:0.85rem; color:var(--muted); border-right:2px solid var(--border); padding-right:12px; margin-bottom:18px;}
+
+  .choices{display:flex; flex-direction:column; gap:11px;}
+  .choice-btn{text-align:right; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:15px 18px; border-radius:12px; cursor:pointer; font-family:inherit; font-size:0.93rem; transition:border-color .15s, background .15s;}
+  .choice-btn:hover{border-color:var(--amber); background:#1a1a22;}
+
+  /* feedback */
+  .feedback{display:none;}
+  .feedback.active{display:block; animation:fadein .4s ease;}
+  .feedback-text{font-size:0.98rem; margin-bottom:18px;}
+  .deltas{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
+  .delta-chip{font-family:'JetBrains Mono',monospace; font-size:0.75rem; border:1px solid var(--border); border-radius:8px; padding:5px 11px;}
+  .next-btn{background:var(--text); color:var(--bg); border:none; padding:12px 26px; border-radius:100px; font-weight:700; cursor:pointer; font-family:inherit; font-size:0.9rem;}
+
+  /* resolution (day 3 payoff) */
+  .resolution{display:none;}
+  .resolution.active{display:block; animation:fadein .5s ease;}
+  .resolution-badge{font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--amber); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px;}
+  .resolution h2{font-size:1.25rem; font-weight:800; margin-bottom:14px;}
+  .resolution p{color:var(--muted); font-size:0.95rem; margin-bottom:10px;}
+  .twist{margin-top:14px; background:rgba(217,122,147,0.08); border-right:3px solid var(--rose); padding:12px 16px; border-radius:8px; font-size:0.9rem; color:var(--text);}
+
+  .action-row{display:flex; gap:10px; margin-top:24px; flex-wrap:wrap;}
+
+  /* other timeline */
+  .timeline-box{display:none; margin-top:20px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; padding:18px;}
+  .timeline-box.active{display:block; animation:fadein .4s ease;}
+  .timeline-item{margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border);}
+  .timeline-item:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
+  .timeline-item .tag{font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--muted-2); margin-bottom:4px;}
+  .timeline-item p{font-size:0.87rem; color:var(--muted); margin:0;}
+
+  /* share card */
+  .share-wrap{display:none; margin-top:26px; text-align:center;}
+  .share-wrap.active{display:block; animation:fadein .5s ease;}
+  .share-card{width:260px; margin:0 auto; background:#14151a; border-radius:18px; padding:20px; text-align:right;}
+  .share-card .streak{font-size:0.78rem; color:var(--amber); margin-bottom:14px;}
+  .share-card .situ{font-size:0.8rem; color:var(--muted); margin-bottom:5px;}
+  .share-card .choice{font-size:0.85rem; font-weight:600; margin-bottom:14px;}
+  .share-card .outcome{font-size:0.8rem; color:var(--muted); line-height:1.6; background:#1e2028; border-radius:10px; padding:10px 12px;}
+  .share-card .brand-row{margin-top:16px; font-size:0.8rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px;}
+
+  footer{text-align:center; color:var(--muted-2); font-size:0.78rem; margin-top:36px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">تو <span>×</span> اولین شغل</div>
+    <div class="day-badge mono" id="dayBadge">پیش‌نمایش</div>
+  </div>
+
+  <div class="statbar" id="statbar"></div>
+
+  <!-- INTRO -->
+  <div class="intro-card" id="introCard">
+    <div class="niko-avatar">
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </div>
+    <h1>جای نیکو باش.</h1>
+    <p>تازه اولین هفته‌ی اولین شغلته. هر روز یه تصمیم واقعی جلوته. هیچ‌کدوم درست یا غلط نیست — انتخاب کن و ببین بعد از ۷ روز، این تصمیم‌ها تو رو به کجا می‌رسونن.</p>
+    <button class="btn-primary" onclick="startStory()">شروع کن</button>
+  </div>
+
+  <!-- DAY 1 -->
+  <div class="scene-card" id="day1Card">
+    <div class="scene-header">
+      <div class="niko-avatar"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="txt"><div class="who">روز ۱</div><div class="prompt">یه تصمیم واقعی جلوته</div></div>
+    </div>
+
+    <div id="d1_question">
+      <p class="scene-situation">امروز تو جلسه‌ی تیمی، وسط حرف رئیس پریدی و جلوی همه گفتی «فکر کنم این اشتباهه». جلسه یه‌کم سنگین شد. الان تازه تموم شده.</p>
+      <p class="callback">حالا چیکار می‌کنی؟</p>
+      <div class="choices" id="d1_choices"></div>
+    </div>
+
+    <div class="feedback" id="d1_feedback">
+      <p class="feedback-text" id="d1_feedbackText"></p>
+      <div class="deltas" id="d1_deltas"></div>
+      <button class="next-btn" onclick="goToDay(2)">روز بعد ←</button>
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="scene-card" id="day2Card">
+    <div class="scene-header">
+      <div class="niko-avatar"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="txt"><div class="who">روز ۲</div><div class="prompt">امروز یه چیز دیگه پیش اومد</div></div>
+    </div>
+
+    <div id="d2_question">
+      <p class="callback" id="d2_callback"></p>
+      <p class="scene-situation">موقع ناهار، چندتا از همکارا نشستن دارن پشت سر همون رئیس غیبت می‌کنن — از تصمیماتش تا اخلاقش. یکیشون رو می‌کنه سمت تو: «تو چی فکر می‌کنی؟»</p>
+      <div class="choices" id="d2_choices"></div>
+    </div>
+
+    <div class="feedback" id="d2_feedback">
+      <p class="feedback-text" id="d2_feedbackText"></p>
+      <div class="deltas" id="d2_deltas"></div>
+      <button class="next-btn" onclick="goToDay(3)">روز بعد ←</button>
+    </div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="scene-card" id="day3Card">
+    <div class="scene-header">
+      <div class="niko-avatar"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="txt"><div class="who">روز ۳</div><div class="prompt">همون تصمیم‌های قبلیت، امروز جواب می‌دن</div></div>
+    </div>
+    <p class="scene-situation">رئیس داره برای یه پروژه‌ی مهم و دیده‌شدنی، دنبال یه نفر از تیم می‌گرده.</p>
+    <button class="btn-primary" onclick="resolveDay3()">ببین چی می‌شه ←</button>
+
+    <div class="resolution" id="resolutionBlock">
+      <div class="resolution-badge">نتیجه</div>
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <p class="callback" id="resNikoQuote" style="margin-top:14px;"></p>
+      <div class="twist" id="resTwist" style="display:none;"></div>
+      <div class="deltas" id="resDeltas"></div>
+
+      <div class="action-row">
+        <button class="btn-ghost" onclick="toggleTimeline()">اگه یه انتخاب دیگه می‌کرد چی می‌شد؟</button>
+        <button class="btn-primary" onclick="goToDay(4)">روز بعد ←</button>
+      </div>
+
+      <div class="timeline-box" id="timelineBox"></div>
+    </div>
+  </div>
+
+  <!-- DAY 4 -->
+  <div class="scene-card" id="day4Card">
+    <div class="scene-header">
+      <div class="niko-avatar"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="txt"><div class="who">روز ۴</div><div class="prompt">یه تصمیم دیگه</div></div>
+    </div>
+    <div id="d4_question">
+      <p class="scene-situation" id="d4_situation"></p>
+      <p class="callback" id="d4_quote"></p>
+      <div class="choices" id="d4_choices"></div>
+    </div>
+    <div class="feedback" id="d4_feedback">
+      <p class="feedback-text" id="d4_feedbackText"></p>
+      <div class="deltas" id="d4_deltas"></div>
+      <button class="next-btn" onclick="goToDay(5)">روز بعد ←</button>
+    </div>
+  </div>
+
+  <!-- DAY 5 -->
+  <div class="scene-card" id="day5Card">
+    <div class="scene-header">
+      <div class="niko-avatar"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="txt"><div class="who">روز ۵</div><div class="prompt">یه تصمیم جدید</div></div>
+    </div>
+    <div id="d5_question">
+      <p class="callback" id="d5_callback"></p>
+      <p class="scene-situation">امروز تو یه جلسه‌ی گروهی، رئیس از همه خواست پیشنهاد بدن برای حل یه مشکل بزرگ تیم. یه ایده داری، ولی ایده‌ت با چیزی که همه فکر می‌کنن فرق داره.</p>
+      <p class="callback">اگه بگی و اشتباه باشه چی؟</p>
+      <div class="choices" id="d5_choices"></div>
+    </div>
+    <div class="feedback" id="d5_feedback">
+      <p class="feedback-text" id="d5_feedbackText"></p>
+      <div class="deltas" id="d5_deltas"></div>
+      <button class="next-btn" onclick="goToDay(6)">روز بعد ←</button>
+    </div>
+  </div>
+
+  <!-- DAY 6 -->
+  <div class="scene-card" id="day6Card">
+    <div class="scene-header">
+      <div class="niko-avatar"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="txt"><div class="who">روز ۶</div><div class="prompt">آخر هفته نزدیکه</div></div>
+    </div>
+    <div id="d6_question">
+      <p class="callback" id="d6_callback"></p>
+      <p class="scene-situation">یکی از همکارا تو رو برای یه دورهمی غیررسمی دعوت می‌کنه — جایی که قراره درباره‌ی آینده‌ی تیم حرف بزنن، بدون رئیس.</p>
+      <p class="callback">بری؟ یعنی چیزی که باید بدونی اونجا رد و بدل می‌شه؟</p>
+      <div class="choices" id="d6_choices"></div>
+    </div>
+    <div class="feedback" id="d6_feedback">
+      <p class="feedback-text" id="d6_feedbackText"></p>
+      <div class="deltas" id="d6_deltas"></div>
+      <button class="next-btn" onclick="goToDay(7)">روز بعد ←</button>
+    </div>
+  </div>
+
+  <!-- DAY 7 -->
+  <div class="scene-card" id="day7Card">
+    <div class="scene-header">
+      <div class="niko-avatar"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="none" stroke="#e8a33d" stroke-width="2.2"/><path d="M8 36 Q20 22 32 36" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+      <div class="txt"><div class="who">روز ۷</div><div class="prompt">یه هفته از اون تصمیم اول گذشته</div></div>
+    </div>
+    <p class="scene-situation">امروز رئیس یه جلسه‌ی خصوصی باهات می‌ذاره — قراره درباره‌ی مسیر آینده‌ت تو تیم حرف بزنه.</p>
+    <button class="btn-primary" onclick="resolveDay7()">ببین این هفته چی رقم خورد ←</button>
+
+    <div class="resolution" id="resolutionBlock7">
+      <div class="resolution-badge">نتیجه‌ی هفته</div>
+      <h2 id="res7Title"></h2>
+      <p id="res7Text"></p>
+      <p id="res7Sub" style="color:var(--muted); font-size:0.9rem; margin-top:8px;"></p>
+      <p class="callback" id="res7NikoQuote" style="margin-top:14px;"></p>
+      <div class="twist" id="res7Pattern" style="border-color:var(--amber); background:rgba(232,163,61,0.08);"></div>
+      <div class="deltas" id="res7Deltas"></div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="showShare()">تمومه، بذار شیرش کنم →</button>
+      </div>
+      <div class="share-wrap" id="shareWrap"></div>
+
+      <div style="margin-top:20px; text-align:center;">
+        <button class="btn-ghost" onclick="toggleExplore()">روز اول رو دوباره ببین: کدوم مسیر بیشتر شبیه خودت بود؟</button>
+      </div>
+      <div class="timeline-box" id="exploreBox"></div>
+    </div>
+  </div>
+
+  <footer>این یه پیش‌نمایش هفت‌روزه از دنیای «اولین شغل»ه — این‌بار خودتی که تصمیم می‌گیری.</footer>
+</div>
+
+<script>
+const DIMS = ['reputation','calm','relationships','growth'];
+const DIM_LABEL = {reputation:'اعتبار حرفه‌ای', calm:'آرامش ذهنی', relationships:'رابطه با همکارا', growth:'رشد و یادگیری'};
+const DIM_COLOR = {reputation:'#e8a33d', calm:'#4fbfae', relationships:'#d97a93', growth:'#8b7fd1'};
+
+let stats = {reputation:50, calm:50, relationships:50, growth:50};
+let history = {day1:null, day2:null, day3Kind:null, day4:null, day5:null, day6:null};
+
+function renderStatbar(){
+  const wrap = document.getElementById('statbar');
+  wrap.innerHTML = DIMS.map(d=>`
+    <div class="stat-chip">
+      <div class="lbl">${DIM_LABEL[d]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${stats[d]}%; background:${DIM_COLOR[d]}"></div></div>
+    </div>
+  `).join('');
+}
+
+function applyDeltas(deltas){
+  DIMS.forEach(d=>{ stats[d] = Math.max(0, Math.min(100, stats[d] + (deltas[d]||0))); });
+  renderStatbar();
+}
+
+function deltaChips(deltas){
+  return DIMS.filter(d=>deltas[d]).map(d=>
+    `<span class="delta-chip mono" style="color:${DIM_COLOR[d]}">${DIM_LABEL[d]} ${deltas[d]>0?'+':''}${deltas[d]}</span>`
+  ).join('');
+}
+
+// ---------- DAY 1 ----------
+const day1Choices = [
+  {
+    id:'confront', tag:'RiskTaker', label:'رودررو پیش رئیس بری و عذرخواهی کنی',
+    feedback:'رفتی رودررو عذرخواهی کردی. رئیس یه لحظه ساکت موند، بعد گفت «باشه، ممنون که اومدی» — ولی لحنش هنوز یه‌کم خشک بود.',
+    deltas:{reputation:4, calm:-6, relationships:-2, growth:4}
+  },
+  {
+    id:'diplomatic', tag:'LogicDriven', label:'یه پیام کوتاه و محترمانه براش بفرستی',
+    feedback:'یه پیام کوتاه نوشتی. رئیس فقط یه ایموجی تأیید فرستاد، بدون هیچ توضیح بیشتری.',
+    deltas:{reputation:2, calm:2, relationships:2, growth:6}
+  },
+  {
+    id:'silent', tag:'Avoidant', label:'چیزی نگی، بذاری خودش کم‌کم کمرنگ بشه',
+    feedback:'تصمیم گرفتی چیزی نگی. باقی روز مثل همیشه گذشت — لااقل ظاهراً.',
+    deltas:{reputation:0, calm:4, relationships:0, growth:-2}
+  }
+];
+
+function renderDay1(){
+  const wrap = document.getElementById('d1_choices');
+  wrap.innerHTML = '';
+  day1Choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.label;
+    btn.onclick = ()=> pickDay1(c);
+    wrap.appendChild(btn);
+  });
+}
+
+function pickDay1(choice){
+  history.day1 = choice.tag;
+  applyDeltas(choice.deltas);
+  document.getElementById('d1_question').style.display = 'none';
+  document.getElementById('d1_feedbackText').textContent = choice.feedback;
+  document.getElementById('d1_deltas').innerHTML = deltaChips(choice.deltas);
+  document.getElementById('d1_feedback').classList.add('active');
+}
+
+// ---------- DAY 2 ----------
+const day2Callback = {
+  RiskTaker: 'دیروز رفتی رودررو عذرخواهی کردی؛ هنوز فضا یه‌کم عجیبه.',
+  LogicDriven: 'دیروز یه پیام کوتاه فرستادی؛ فکر می‌کنی خوب پیش رفت.',
+  Avoidant: 'دیروز چیزی نگفتی، ولی هنوز ذهنت درگیره.'
+};
+
+const day2Choices = [
+  {
+    id:'join', tag:'Impulsive', label:'با غیبت همراهی کنی، خودتم چیزی بگی',
+    feedback:'همراهی کردی و خودتم یه انتقاد کوچیک از رئیس گفتی. جو صمیمی شد، همه خندیدن.',
+    deltas:{reputation:-2, calm:4, relationships:6, growth:-2}
+  },
+  {
+    id:'redirect', tag:'LogicDriven', label:'بحث رو مؤدبانه عوض کنی',
+    feedback:'گفتی «بریم سراغ یه موضوع دیگه»، بدون قضاوت کردن کسی. جمع یه‌کم تعجب کرد ولی احترام گذاشتن.',
+    deltas:{reputation:2, calm:0, relationships:2, growth:2}
+  },
+  {
+    id:'avoid', tag:'Avoidant', label:'بی‌سروصدا میزتو ببری یه گوشه‌ی دیگه',
+    feedback:'ترجیح دادی درگیر نشی. تنها ناهار خوردی؛ آروم بود ولی یه‌کم هم دور از جمع.',
+    deltas:{reputation:0, calm:2, relationships:-4, growth:0}
+  }
+];
+
+function renderDay2(){
+  document.getElementById('d2_callback').textContent = day2Callback[history.day1];
+  const wrap = document.getElementById('d2_choices');
+  wrap.innerHTML = '';
+  day2Choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.label;
+    btn.onclick = ()=> pickDay2(c);
+    wrap.appendChild(btn);
+  });
+}
+
+function pickDay2(choice){
+  history.day2 = choice.tag;
+  applyDeltas(choice.deltas);
+  document.getElementById('d2_question').style.display = 'none';
+  document.getElementById('d2_feedbackText').textContent = choice.feedback;
+  document.getElementById('d2_deltas').innerHTML = deltaChips(choice.deltas);
+  document.getElementById('d2_feedback').classList.add('active');
+}
+
+// ---------- DAY 3 : PAYOFF ----------
+const day1Payoff = {
+  RiskTaker: [
+    {p:0.5, kind:'good', title:'رئیس بهش اعتماد کرد', text:'رئیس امروز جلوی تیم گفت: «یه نفر می‌خوام که راستشو بگه، نه فقط تأییدم کنه.» و اسم تو رو صدا زد.', deltas:{reputation:14, calm:4, relationships:2, growth:10}},
+    {p:0.5, kind:'bad', title:'رئیس هنوز رنجیده بود', text:'رئیس هنوز از اون روز یه‌کم دلخور بود. امروز اسمت رو نیاورد، انگار یادش رفته بود.', deltas:{reputation:-6, calm:-4, relationships:0, growth:2}}
+  ],
+  LogicDriven: [
+    {p:1, kind:'good', title:'اعتماد بی‌سروصدا رشد کرد', text:'رئیس بدون اینکه چیزی بگه، از پیام اون روزت خوشش اومده بود. امروز جلوی تیم گفت: «با اون هم مشورت کنید» — و اشاره کرد به تو.', deltas:{reputation:12, calm:2, relationships:4, growth:8}}
+  ],
+  Avoidant: [
+    {p:1, kind:'bad', title:'رئیس اصلاً یادش نبود', text:'وقتی رئیس داشت اسم می‌آورد، حتی یه لحظه هم مکث نکرد روت — انگار اصلاً تو اون جلسه نبودی.', deltas:{reputation:-8, calm:0, relationships:0, growth:-6}}
+  ]
+};
+
+const day2Twist = {
+  Impulsive: 'یکی از حرف‌های همون ناهار، دور و بر پیچیده و به‌گوش رئیس رسیده. این باعث شد رئیس یه‌کم محتاط‌تر بهت نگاه کنه.',
+  LogicDriven: null,
+  Avoidant: null
+};
+
+const niko3Reflection = {
+  RiskTaker: 'یادت میاد رودررو باهاش حرف زدی؟ خیلی استرس داشتی... ولی رفتی.',
+  LogicDriven: 'همون پیامی که فرستادی، فکر نمی‌کردی انقدر ساده حل بشه.',
+  Avoidant: 'هنوز مطمئن نیستی درست بود که چیزی نگفتی...'
+};
+
+function resolveDay3(){
+  const options = day1Payoff[history.day1];
+  const r = Math.random();
+  let acc = 0, chosen = options[options.length-1];
+  for(const o of options){ acc += o.p; if(r <= acc){ chosen = o; break; } }
+
+  let deltas = {...chosen.deltas};
+  history.day3Kind = chosen.kind;
+  document.getElementById('resTitle').textContent = chosen.title;
+  document.getElementById('resText').textContent = chosen.text;
+  document.getElementById('resNikoQuote').textContent = niko3Reflection[history.day1];
+
+  const twist = day2Twist[history.day2];
+  const twistEl = document.getElementById('resTwist');
+  if(twist){
+    twistEl.style.display = 'block';
+    twistEl.textContent = twist;
+    deltas.relationships = (deltas.relationships||0) - 6;
+    deltas.reputation = (deltas.reputation||0) - 3;
+  } else {
+    twistEl.style.display = 'none';
+  }
+
+  applyDeltas(deltas);
+  document.getElementById('resDeltas').innerHTML = deltaChips(deltas);
+  document.getElementById('resolutionBlock').classList.add('active');
+}
+
+const altTimelines = {
+  RiskTaker: 'اگه رودررو عذرخواهی می‌کردی: رئیس یا واقعاً می‌بخشیدت، یا یه‌مدت ازت دلخور می‌موند — ریسک بالا، ولی حداقل شفاف.',
+  LogicDriven: 'اگه فقط پیام می‌دادی: تنشی پیش نمی‌اومد، ولی چون هیچ‌کس این لحظه رو ندید، جلوی بقیه‌ی تیم هم چیزی عوض نشد.',
+  Avoidant: 'اگه سکوت می‌کردی: کوتاه‌مدت راحت‌تر بود، ولی رئیس اصلاً بهت توجه نمی‌کرد.'
+};
+
+function toggleTimeline(){
+  const box = document.getElementById('timelineBox');
+  if(box.classList.contains('active')){ box.classList.remove('active'); return; }
+  const others = Object.keys(altTimelines).filter(k=>k!==history.day1);
+  box.innerHTML = others.map(k=>`
+    <div class="timeline-item">
+      <div class="tag mono">مسیر دیگر</div>
+      <p>${altTimelines[k]}</p>
+    </div>
+  `).join('');
+  box.classList.add('active');
+}
+
+function showShare(){
+  const wrap = document.getElementById('shareWrap');
+  const title = document.getElementById('res7Title').textContent;
+  const text = document.getElementById('res7Text').textContent;
+  wrap.innerHTML = `
+    <div class="share-card">
+      <div class="streak">🔥 هفته‌ی اول تو</div>
+      <div class="situ">نتیجه‌ی این هفته:</div>
+      <div class="choice">${title}</div>
+      <div class="outcome">${text}</div>
+      <div class="brand-row">● تو × اولین شغل</div>
+    </div>
+    <p style="color:var(--muted); font-size:0.85rem; margin-top:16px;">دوست داری هفته‌ی بعدیت رو هم ببینی؟</p>
+  `;
+  wrap.classList.add('active');
+}
+
+// ---------- DAY 4 (branches by day3 outcome, merges after) ----------
+const day4Variants = {
+  good: {
+    situation: 'شروع کار رو پروژه‌ی جدید سخت‌تر از چیزی بود که فکر می‌کردی. یکی از همکارای باتجربه‌تر، جلوی بقیه گفت ایده‌ت بچگانه‌ست.',
+    quote: 'الان چیکار می‌کنی؟ جلوش وایمیسی یا فقط گوش می‌کنی؟'
+  },
+  bad: {
+    situation: 'هنوز گیجی چرا انتخاب نشدی. امروز یکی از همکارا بهت گفت شاید وقتشه دنبال یه فرصت دیگه بگردی.',
+    quote: 'شاید واقعاً باید دنبال یه کار دیگه بگردی...'
+  }
+};
+
+const day4Choices = [
+  {id:'a', tag:'RiskTaker', label:'رودررو و همون‌جا از نظرت دفاع کنی', feedback:'محکم حرفتو زدی. فضا یه‌کم تنش گرفت، ولی حرفت شنیده شد.', deltas:{reputation:4, calm:-4, relationships:-2, growth:6}},
+  {id:'b', tag:'LogicDriven', label:'بعداً، خصوصی و آروم پیگیری کنی', feedback:'صبر کردی و بعداً آروم موضوع رو مطرح کردی. طرف مقابل هم آروم‌تر جواب داد.', deltas:{reputation:2, calm:2, relationships:2, growth:5}},
+  {id:'c', tag:'Avoidant', label:'فعلاً سکوت کنی، بذاری زمان بگذره', feedback:'ترجیح دادی فعلاً چیزی نگی. آروم بودی، ولی موضوع همچنان تو ذهنت موند.', deltas:{reputation:0, calm:3, relationships:0, growth:-2}}
+];
+
+function renderDay4(){
+  const v = day4Variants[history.day3Kind] || day4Variants.bad;
+  document.getElementById('d4_situation').textContent = v.situation;
+  document.getElementById('d4_quote').textContent = v.quote;
+  const wrap = document.getElementById('d4_choices');
+  wrap.innerHTML = '';
+  day4Choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.label;
+    btn.onclick = ()=> pickDay4(c);
+    wrap.appendChild(btn);
+  });
+}
+
+function pickDay4(choice){
+  history.day4 = choice.tag;
+  applyDeltas(choice.deltas);
+  document.getElementById('d4_question').style.display = 'none';
+  document.getElementById('d4_feedbackText').textContent = choice.feedback;
+  document.getElementById('d4_deltas').innerHTML = deltaChips(choice.deltas);
+  document.getElementById('d4_feedback').classList.add('active');
+}
+
+// ---------- DAY 5 ----------
+const day5Callback = {
+  RiskTaker: 'یادت میاد رودررو پیگیرش شدی...',
+  LogicDriven: 'همون کاری که کردی، هنوز منتظر جوابی...',
+  Avoidant: 'تصمیم گرفتی فعلاً چیزی نگی...'
+};
+const day5Choices = [
+  {id:'a', tag:'RiskTaker', label:'ایده‌تو با اعتمادبه‌نفس بگی', feedback:'ایده‌تو گفتی. یه سکوت کوتاه شد، بعد یکی گفت «جالبه، ادامه بده».', deltas:{reputation:5, calm:-2, relationships:1, growth:6}},
+  {id:'b', tag:'LogicDriven', label:'اول نظر بقیه رو بپرسی، بعد نظرتو بگی', feedback:'اول گوش دادی، بعد ایده‌تو با احتیاط اضافه کردی. جمع با آرامش قبولش کرد.', deltas:{reputation:3, calm:2, relationships:3, growth:4}},
+  {id:'c', tag:'Avoidant', label:'چیزی نگی، بذاری بقیه حرف بزنن', feedback:'چیزی نگفتی. جلسه بدون ایده‌ت تموم شد.', deltas:{reputation:-1, calm:2, relationships:0, growth:-3}}
+];
+
+function renderDay5(){
+  document.getElementById('d5_callback').textContent = day5Callback[history.day4];
+  const wrap = document.getElementById('d5_choices');
+  wrap.innerHTML = '';
+  day5Choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.label;
+    btn.onclick = ()=> pickDay5(c);
+    wrap.appendChild(btn);
+  });
+}
+
+function pickDay5(choice){
+  history.day5 = choice.tag;
+  applyDeltas(choice.deltas);
+  document.getElementById('d5_question').style.display = 'none';
+  document.getElementById('d5_feedbackText').textContent = choice.feedback;
+  document.getElementById('d5_deltas').innerHTML = deltaChips(choice.deltas);
+  document.getElementById('d5_feedback').classList.add('active');
+}
+
+// ---------- DAY 6 ----------
+const day6Callback = {
+  RiskTaker: 'یادت میاد ایده‌تو محکم گفتی...',
+  LogicDriven: 'همون‌جوری که خودت خواستی، اول گوش دادی بعد نظر دادی...',
+  Avoidant: 'اون جلسه چیزی نگفتی، هنوزم فکر می‌کنی به ایده‌ت...'
+};
+const day6Choices = [
+  {id:'a', tag:'RiskTaker', label:'بری و فعالانه تو بحث شرکت کنی', feedback:'رفتی و صریح نظر دادی. بعضیا موافق بودن، بعضیا نه — ولی حضورت دیده شد.', deltas:{reputation:3, calm:-2, relationships:4, growth:3}},
+  {id:'b', tag:'LogicDriven', label:'بری ولی بیشتر گوش بدی تا حرف بزنی', feedback:'رفتی، بیشتر گوش دادی. بعداً یکی بهت گفت «خوبه که فقط قضاوت نمی‌کنی».', deltas:{reputation:2, calm:2, relationships:3, growth:4}},
+  {id:'c', tag:'Avoidant', label:'نری، به‌جاش کار عقب‌مونده‌تو انجام بدی', feedback:'نرفتی. کارت جلو افتاد، ولی از یه گفت‌وگوی مهم جا موندی.', deltas:{reputation:0, calm:3, relationships:-5, growth:0}}
+];
+
+function renderDay6(){
+  document.getElementById('d6_callback').textContent = day6Callback[history.day5];
+  const wrap = document.getElementById('d6_choices');
+  wrap.innerHTML = '';
+  day6Choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.label;
+    btn.onclick = ()=> pickDay6(c);
+    wrap.appendChild(btn);
+  });
+}
+
+function pickDay6(choice){
+  history.day6 = choice.tag;
+  applyDeltas(choice.deltas);
+  document.getElementById('d6_question').style.display = 'none';
+  document.getElementById('d6_feedbackText').textContent = choice.feedback;
+  document.getElementById('d6_deltas').innerHTML = deltaChips(choice.deltas);
+  document.getElementById('d6_feedback').classList.add('active');
+}
+
+// ---------- DAY 7 : WEEK PAYOFF ----------
+const day7Payoff = {
+  RiskTaker: {
+    title: 'رئیس یه پیشنهاد جدید داد',
+    variants: [
+      {p:0.55, text:'رئیس گفت: «از اونایی خوشم میاد که رک می‌گن چی فکر می‌کنن. می‌خوام رو تصمیمای مهم‌تر باهات مشورت کنم.»', deltas:{reputation:14, calm:2, relationships:2, growth:10}},
+      {p:0.45, text:'رئیس گفت: «گاهی خوبه یه‌کم بیشتر گوش بدی تا حرف بزنی.» نیکو حس کرد شاید یه‌کم تند رفته این هفته.', deltas:{reputation:-2, calm:-2, relationships:-2, growth:8}}
+    ]
+  },
+  LogicDriven: {
+    title: 'اعتماد آروم‌آروم ساخته شد',
+    variants: [
+      {p:1, text:'رئیس گفت: «رو تو می‌شه حساب کرد، بدون درام کارتو انجام می‌دی.» بهش گفت آماده باشه برای مسئولیت بیشتر.', deltas:{reputation:12, calm:4, relationships:5, growth:8}}
+    ]
+  },
+  Avoidant: {
+    title: 'یه فرصت، بی‌سروصدا رد شد',
+    variants: [
+      {p:0.4, text:'رئیس گفت: «کارت خوبه، ولی گاهی حس می‌کنم نمی‌دونم تو سرت چی می‌گذره.»', deltas:{reputation:-2, calm:3, relationships:-2, growth:-2}},
+      {p:0.6, text:'رئیس گفت: «راستش برای نقش بعدی، به یکی نیاز دارم که بیشتر خودشو نشون بده.» نیکو حس کرد یه فرصت از دستش رفت.', deltas:{reputation:-10, calm:-4, relationships:-2, growth:-6}}
+    ]
+  }
+};
+
+const niko7Reflection = {
+  RiskTaker: 'این هفته چندبار جلوی خودتو نگرفتی و حرفتو زدی... هنوز مطمئن نیستی همیشه کار درستی بود، ولی خودت بودی.',
+  LogicDriven: 'این هفته یاد گرفتی چطور بدون درام حرفتو بزنی — و این تعادل رو خودت پیدا کردی.',
+  Avoidant: 'این هفته بیشتر سکوت کردی... الان که به گذشته نگاه می‌کنی، شاید باید بیشتر حرف می‌زدی.'
+};
+
+const weekPattern = {
+  RiskTaker: 'این هفته الگوی تو بیشتر شبیه «رویارویی مستقیم» بود (Direct Confrontation Style). این سبک معمولاً دیده‌شدن سریع میاره، ولی ریسک تنش تو رابطه‌ها هم بالاتره — هیچ‌کدوم «درست» یا «غلط» نیست، فقط یه معامله‌ست.',
+  LogicDriven: 'این هفته الگوی تو بیشتر شبیه «حل مسئله‌ی مشارکتی» بود (Collaborative Style). این سبک معمولاً اعتماد رو آروم و پایدار می‌سازه، ولی گاهی دیرتر دیده می‌شه — هیچ‌کدوم «درست» یا «غلط» نیست، فقط یه معامله‌ست.',
+  Avoidant: 'این هفته الگوی تو بیشتر شبیه «اجتناب از تعارض» بود (Conflict Avoidance). کوتاه‌مدت استرس رو کم می‌کنه، ولی اگه تکرار بشه، ممکنه صدای آدم کمتر شنیده بشه — هیچ‌کدوم «درست» یا «غلط» نیست، فقط یه معامله‌ست.'
+};
+
+function dominantTag(){
+  const tags = [history.day1, history.day4, history.day5, history.day6];
+  const counts = {};
+  tags.forEach(t=>{ counts[t] = (counts[t]||0) + 1; });
+  return Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+}
+
+function resolveDay7(){
+  const dom = dominantTag();
+  const payoff = day7Payoff[dom];
+  const r = Math.random();
+  let acc = 0, chosen = payoff.variants[payoff.variants.length-1];
+  for(const v of payoff.variants){ acc += v.p; if(r <= acc){ chosen = v; break; } }
+
+  document.getElementById('res7Title').textContent = payoff.title;
+  document.getElementById('res7Text').textContent = chosen.text;
+  document.getElementById('res7Sub').textContent = history.day3Kind === 'good'
+    ? 'همه‌ی این‌ها بعد از این شروع شد که رئیس اولین‌بار روت حساب کرد.'
+    : 'همه‌ی این‌ها بعد از هفته‌ای شروع شد که برای اون پروژه انتخابت نکردن.';
+  document.getElementById('res7NikoQuote').textContent = niko7Reflection[dom];
+  document.getElementById('res7Pattern').textContent = weekPattern[dom];
+
+  applyDeltas(chosen.deltas);
+  document.getElementById('res7Deltas').innerHTML = deltaChips(chosen.deltas);
+  document.getElementById('resolutionBlock7').classList.add('active');
+}
+
+function toggleExplore(){
+  const box = document.getElementById('exploreBox');
+  if(box.classList.contains('active')){ box.classList.remove('active'); return; }
+  box.innerHTML = day1Choices.map(c=>`
+    <div class="timeline-item">
+      <div class="tag mono">${c.label}</div>
+      <p>${c.feedback}</p>
+    </div>
+  `).join('') + '<p style="font-size:0.8rem; color:var(--muted-2); margin-top:10px;">هیچ‌کدوم این مسیرا «درست‌تر» نیست — فقط بگو کدومش بیشتر شبیه چیزی بود که خودت واقعاً انجام می‌دادی؟</p>';
+  box.classList.add('active');
+}
+
+// ---------- FLOW ----------
+function startStory(){
+  document.getElementById('introCard').style.display = 'none';
+  goToDay(1);
+}
+
+function goToDay(n){
+  ['day1Card','day2Card','day3Card','day4Card','day5Card','day6Card','day7Card'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('day'+n+'Card').classList.add('active');
+  document.getElementById('dayBadge').textContent = 'روز ' + n + ' از ۷';
+  if(n===2) renderDay2();
+  if(n===4) renderDay4();
+  if(n===5) renderDay5();
+  if(n===6) renderDay6();
+}
+
+renderStatbar();
+renderDay1();
+</script>
+</body>
+</html>
